@@ -1,0 +1,26 @@
+name: Clean Unzip Latest
+on:
+  workflow_dispatch:
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Clean old folders and unzip latest
+        run: |
+          rm -rf SuprnovaLauncher android_project src public
+          LATEST_ZIP=$(find . -name "*.zip" -printf "%T@ %p\n" | sort -n | tail -n 1 | cut -d' ' -f2-)
+          echo "Unzipping: $LATEST_ZIP"
+          unzip -o "$LATEST_ZIP"
+          rm -rf .aistudio *.zip
+
+      - name: Commit unzipped files
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add -A
+          git commit -m "Clean unzip latest version" || exit 0
+          git push
