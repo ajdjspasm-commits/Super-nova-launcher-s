@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.fluentlite.launcher'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.fluentlite.launcher"
+        minSdk 24
+        targetSdk 36
+        versionCode 3
+        versionName "2.5"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    // Pure native Android SDK — zero external dependencies
+}

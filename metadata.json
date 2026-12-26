@@ -1,0 +1,6 @@
+{
+  "name": "Suprnova Launcher",
+  "description": "Organized and fixed Android Studio project for Suprnova Launcher v2.5 with interactive live preview, long-press search bar drag fix, transparent app drawer, exclusive icon shape, and bold clock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

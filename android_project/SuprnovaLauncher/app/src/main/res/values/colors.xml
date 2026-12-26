@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fluent_blue">#0078D4</color>
+    <color name="text_primary">#1B1B1F</color>
+    <color name="text_secondary">#5B606A</color>
+    <color name="text_on_wallpaper">#FFFFFF</color>
+    <color name="surface_card">#E6FFFFFF</color>
+    <color name="surface_dock">#CCFFFFFF</color>
+    <color name="surface_search">#D9FFFFFF</color>
+    <color name="surface_settings_bg">#F3F5F8</color>
+    <color name="surface_sheet">#80F6F9FC</color>
+    <color name="glass_folder_bg">#B8FFFFFF</color>
+    <color name="glass_folder_stroke">#66FFFFFF</color>
+    <color name="glass_dialog_bg">#EBFFFFFF</color>
+    <color name="chip_bg">#1A0078D4</color>
+    <color name="divider">#1F000000</color>
+    <color name="handle_bar">#40000000</color>
+    <color name="wallpaper_scrim">#00000000</color>
+    <color name="danger">#C42B1C</color>
+</resources>
