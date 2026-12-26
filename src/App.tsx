@@ -25,7 +25,7 @@ export default function App() {
             className="text-[18px] font-bold tracking-tight text-[#141920] whitespace-nowrap shrink-0"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Suprnova Launcher
+            Suprnova Launcher Lite
           </a>
 
           {/* Zone 2: Clean Single-Line Text Navigation */}
@@ -35,7 +35,7 @@ export default function App() {
               onClick={() => setActiveTab('preview')}
               className={`py-1 cursor-pointer whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 activeTab === 'preview'
-                  ? 'border-[#0078D4] text-[#141920]'
+                  ? 'border-[#0ea5e9] text-[#141920]'
                   : 'border-transparent hover:text-[#141920]'
               }`}
             >
@@ -46,7 +46,7 @@ export default function App() {
               onClick={() => setActiveTab('fixes')}
               className={`py-1 cursor-pointer whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 activeTab === 'fixes'
-                  ? 'border-[#0078D4] text-[#141920]'
+                  ? 'border-[#0ea5e9] text-[#141920]'
                   : 'border-transparent hover:text-[#141920]'
               }`}
             >
@@ -57,7 +57,7 @@ export default function App() {
               onClick={() => setActiveTab('files')}
               className={`py-1 cursor-pointer whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 activeTab === 'files'
-                  ? 'border-[#0078D4] text-[#141920]'
+                  ? 'border-[#0ea5e9] text-[#141920]'
                   : 'border-transparent hover:text-[#141920]'
               }`}
             >
@@ -69,7 +69,7 @@ export default function App() {
           <a
             href="/SuprnovaLauncher.zip"
             download="SuprnovaLauncher.zip"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0078D4] text-white text-[13px] font-semibold hover:bg-[#0064b3] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0284c7] text-white text-[13px] font-semibold hover:bg-[#0369a1] transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>تحميل المشروع (ZIP)</span>
@@ -92,7 +92,7 @@ export default function App() {
             onClick={() => setActiveTab(id)}
             className={`flex-1 py-2 text-[13px] font-medium rounded-lg cursor-pointer whitespace-nowrap ${
               activeTab === id
-                ? 'bg-[#0078D4]/10 text-[#0078D4]'
+                ? 'bg-[#0ea5e9]/10 text-[#0284c7]'
                 : 'text-[#4b5563]'
             }`}
           >
@@ -110,13 +110,13 @@ export default function App() {
               <div className="space-y-8 pt-2">
                 <div>
                   <p className="text-[13px] text-[#526071] mb-2">
-                    com.fluentlite.launcher · الإصدار 2.5 · أندرويد 7–16 · 51 ملف منظم
+                    com.fluentlite.launcher · الإصدار 2.5 Lite · أندرويد 7–16 · استهلاك منخفض للرام
                   </p>
                   <h1 className="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.18] tracking-tight text-[#141920] max-w-2xl [text-wrap:balance]">
-                    مشروع Suprnova Launcher منظّم ومعدّل وجاهز للبناء
+                    Suprnova Launcher Lite — خفيف وسريع وجاهز للبناء
                   </h1>
                   <p className="mt-4 text-[16px] text-[#4b5563] leading-relaxed max-w-2xl">
-                    تم ترتيب كل ملفات Java وXML وصور الأيقونات داخل هيكل Android Studio القياسي مع إضافة ملفات Gradle الناقصة وتنفيذ كل التعديلات المطلوبة.
+                    تمت ترقية المشروع بالكامل بهوية Lite الخفيفة مع ساعة 12 ساعة، وتخصيص فردي لكل تطبيق، وقفل تخطيط الشاشة، وإعدادات Bento Grid، ودرج شفاف بدون أزرار علوية مع سحب جانبي للفئات.
                   </p>
                 </div>
 
@@ -130,7 +130,7 @@ export default function App() {
                       <p className="text-[14px] text-[#526071] mt-1">
                         {legacyBugMode
                           ? 'الوضع القديم: بمجرد لمس وسحب الكبسولة تتحرك فوراً بالخطأ.'
-                          : 'الوضع المعدّل: المس أو اسحب الكبسولة بسرعة ولن تتحرك — اضغط مطولاً فقط لتفعيل التحريك.'}
+                          : 'الوضع المعدّل: المس أو اسحب الكبسولة بسرعة ولن تتحرك — اضغط مطولاً فقط (ما لم يكن التخطيط مقفلاً).'}
                       </p>
                     </div>
                     <div className="flex items-center p-1 bg-[#e9edf2] rounded-lg shrink-0">
@@ -160,38 +160,38 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Clean Key Modifications List */}
+                {/* Clean Key Modifications Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                   <div>
                     <h3 className="text-[15px] font-bold text-[#141920] mb-1">
-                      1. سحب بالضغط المطول فقط
+                      1. ساعة 12 ساعة + فتح المنبه
                     </h3>
                     <p className="text-[14px] text-[#4b5563] leading-relaxed">
-                      كبسولة البحث لا تتحرك باللمس العادي؛ التحريك يعمل بعد الضغط المطول مع تقييد المكان داخل الشاشة.
+                      عرض الوقت بنظام 12 ساعة (ص/م) بخط أنيق طبيعي الوزن، وبالضغط عليها يفتح تطبيق الساعة والمنبه.
                     </p>
                   </div>
                   <div>
                     <h3 className="text-[15px] font-bold text-[#141920] mb-1">
-                      2. درج شفاف وسريع بالسحب
+                      2. خلفية صافية واختفاء كامل للرئيسية
                     </h3>
                     <p className="text-[14px] text-[#4b5563] leading-relaxed">
-                      اسحب للأعلى لفتح الدرج خلال 90ms (مع رفع أيقونات الرئيسية للأعلى)، واسحب للأسفل لإغلاقه فوراً خلال 75ms.
+                      عند فتح الدرج تتلاشى الساعة والأيقونات والبحث والشريط السفلي تماماً وتبقى خلفية الهاتف وحدها واضحة.
                     </p>
                   </div>
                   <div>
                     <h3 className="text-[15px] font-bold text-[#141920] mb-1">
-                      3. الأيقونات الأصلية كما هي
+                      3. فئات بالسحب الجانبي بدون تبويبات
                     </h3>
                     <p className="text-[14px] text-[#4b5563] leading-relaxed">
-                      رجعنا شكل الأيقونات للوضع الأصلي (squircle) بدون تغيير قلب الأيقونة — التغيير للقالب الخارجي فقط.
+                      اسحب لليمين داخل الدرج للانتقال إلى صفحة الفئات الـ 6 الذكية مع نقطتي مؤشر سفليتين فقط وتعديل أسماء الفئات.
                     </p>
                   </div>
                   <div>
                     <h3 className="text-[15px] font-bold text-[#141920] mb-1">
-                      4. ساعة بأرقام أكثر سُمكاً
+                      4. تعديل فردي + قفل التخطيط + Bento
                     </h3>
                     <p className="text-[14px] text-[#4b5563] leading-relaxed">
-                      خط عريض وزن 800 وحجم 60sp مع ربط الضغط على الساعة بنافذة حالة الجهاز والملاحظات.
+                      اضغط مطولاً على أي تطبيق لتعديل اسمه أو أيقونته، وافتح أيقونة الإعدادات لتجربة Bento Grid والمعاينة الحية وقفل التخطيط.
                     </p>
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export default function App() {
 
       <footer className="border-t border-[#dde3ea] bg-white py-5 px-6 mt-8">
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#526071]">
-          <span>© 2026 Bassem@Gabber — Suprnova Launcher v2.5</span>
+          <span>© 2026 Bassem@Gabber — Suprnova Launcher Lite v2.5</span>
           <span>افتح المجلد داخل Android Studio ثم اختر Build APK(s)</span>
         </div>
       </footer>

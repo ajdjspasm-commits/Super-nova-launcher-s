@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Suprnova launcher</string>
-    <string name="settings_title">إعدادات اللانشر</string>
+    <string name="app_name">Suprnova Launcher Lite</string>
+    <string name="settings_title">Suprnova Launcher Lite</string>
     <string name="settings_icon_label">الإعدادات</string>
+    <string name="settings_subtitle">خصّص شاشتك الرئيسية الخفيفة والسريعة</string>
+    <string name="live_preview_title">معاينة حية</string>
+    <string name="live_preview_sub">تظهر تغييرات شكل الأيقونات مباشرة</string>
     <string name="all_apps">كل التطبيقات</string>
     <string name="categories">الفئات</string>
     <string name="frequent_apps">الأكثر استخداماً</string>
-    <string name="hidden_apps">المخفية</string>
+    <string name="hidden_apps">التطبيقات المخفية</string>
     <string name="no_apps_found">مفيش تطبيقات مطابقة</string>
     <string name="no_pinned_apps">اضغط مطولاً على أي تطبيق لتثبيته هنا</string>
     <string name="drawer_search_hint">ابحث عن تطبيق…</string>
@@ -14,19 +17,40 @@
     <string name="search_hint">supr search</string>
     <string name="search_pos_reset">تمت إعادة تعيين مكان شريط البحث</string>
     <string name="set_default_title">تعيين كلانشر افتراضي</string>
-    <string name="set_default_msg">هل تريد تعيين Suprnova launcher كشاشة رئيسية افتراضية؟</string>
+    <string name="set_default_msg">هل تريد تعيين Suprnova Launcher Lite كشاشة رئيسية افتراضية؟</string>
     <string name="set_default_ok">تعيين الآن</string>
-    <string name="cat_recent">المثبتة مؤخراً</string>
-    <string name="cat_social">اجتماعي</string>
-    <string name="cat_tools">الأدوات</string>
-    <string name="cat_entertainment">الترفيه</string>
-    <string name="cat_photography">التصوير</string>
+
+    <string name="cat_social">التواصل الاجتماعي</string>
     <string name="cat_games">الألعاب</string>
-    <string name="cat_other">أخرى</string>
+    <string name="cat_tools">الأدوات</string>
+    <string name="cat_media">الوسائط</string>
+    <string name="cat_productivity">الإنتاجية</string>
+    <string name="cat_system">النظام</string>
+    <string name="cat_rename">إعادة تسمية الفئة</string>
+    <string name="cat_rename_hint">الاسم الجديد للفئة…</string>
+    <string name="cat_renamed">تم تحديث اسم الفئة</string>
+    <string name="cat_reset_name">إرجاع الاسم الافتراضي</string>
+    <string name="action_move_category">نقل إلى فئة</string>
+    <string name="app_moved_cat">تم النقل إلى %1$s</string>
+
     <string name="section_appearance">المظهر</string>
-    <string name="section_layout">التخطيط والشبكة</string>
+    <string name="section_layout">الشاشة الرئيسية</string>
     <string name="section_performance">الأداء والخلاصة</string>
     <string name="section_backup">النسخ الاحتياطي والنظام</string>
+
+    <string name="bento_home_title">الشاشة الرئيسية</string>
+    <string name="bento_home_sub">الأعمدة، الأسماء، البحث وقفل التخطيط</string>
+    <string name="bento_theme_title">الأيقونات والثيم</string>
+    <string name="bento_theme_sub">الشكل، الاستدارة والوضع الداكن</string>
+    <string name="bento_drawer_title">درج التطبيقات</string>
+    <string name="bento_drawer_sub">الشبكة، المخفية وكاش الأيقونات</string>
+    <string name="bento_perf_title">الأداء الخفيف</string>
+    <string name="bento_perf_sub">توفير الرام والبطارية والخلاصة</string>
+    <string name="bento_backup_title">النظام والنسخ</string>
+    <string name="bento_backup_sub">الافتراضي ونسخ JSON الاحتياطية</string>
+    <string name="bento_about_title">حول التطبيق</string>
+    <string name="bento_about_sub">Suprnova Launcher Lite v2.5</string>
+
     <string name="pref_theme">الثيم</string>
     <string name="theme_system">حسب النظام</string>
     <string name="theme_light">فاتح</string>
@@ -46,6 +70,8 @@
     <string name="pref_home_cols">أعمدة الشاشة الرئيسية</string>
     <string name="pref_home_labels">إظهار أسماء التطبيقات في الرئيسية</string>
     <string name="pref_search_bar">إظهار شريط البحث في الرئيسية</string>
+    <string name="pref_lock_layout">قفل تخطيط الشاشة الرئيسية</string>
+    <string name="layout_locked_toast">تخطيط الشاشة الرئيسية مقفل</string>
     <string name="pref_reset_search_pos">إعادة تعيين مكان شريط البحث</string>
     <string name="pref_feed_enabled">تفعيل الخلاصة السريعة (بدون نت)</string>
     <string name="pref_reduced_anim">تقليل الحركات (توفير البطارية)</string>
@@ -57,6 +83,14 @@
     <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_restored">تمت الاستعادة بنجاح</string>
     <string name="backup_failed">فشلت العملية</string>
+
+    <string name="action_edit">تعديل</string>
+    <string name="edit_app_title">تعديل التطبيق</string>
+    <string name="edit_app_name_hint">الاسم المخصص للعرض</string>
+    <string name="edit_pick_icon">اختيار أيقونة من المعرض</string>
+    <string name="edit_reset_defaults">استعادة الافتراضي</string>
+    <string name="edit_saved">تم حفظ التعديلات</string>
+    <string name="save_button">حفظ</string>
     <string name="action_pin_home">تثبيت في الرئيسية</string>
     <string name="action_unpin_home">إزالة من الرئيسية</string>
     <string name="action_pin_dock">تثبيت في الشريط السفلي</string>
@@ -65,6 +99,8 @@
     <string name="action_unhide_app">إظهار التطبيق</string>
     <string name="action_app_info">معلومات التطبيق</string>
     <string name="action_uninstall">إلغاء التثبيت</string>
+    <string name="no_hidden_apps">لا توجد تطبيقات مخفية</string>
+
     <string name="card_device_title">حالة الجهاز</string>
     <string name="card_notes_title">ملاحظات سريعة</string>
     <string name="card_tasks_title">المهام السريعة</string>
@@ -77,11 +113,7 @@
     <string name="battery_label">البطارية: %1$d%%</string>
     <string name="storage_label">المساحة المتاحة: %1$.1f / %2$.0f جيجا</string>
     <string name="charging_suffix">(بيشحن)</string>
-    <string name="toggle_wifi">واي فاي</string>
-    <string name="toggle_bluetooth">بلوتوث</string>
-    <string name="toggle_display">الشاشة</string>
-    <string name="toggle_settings">الإعدادات</string>
-    <string name="pref_about">Suprnova launcher v%1$s</string>
-    <string name="pref_about_desc">بدون نت • بدون إعلانات • أندرويد 7 إلى 16</string>
+    <string name="pref_about">Suprnova Launcher Lite v%1$s</string>
+    <string name="pref_about_desc">بدون نت • خفيف على الرام • أندرويد 7 إلى 16</string>
     <string name="pref_developer_copyright">© 2026 Bassem@Gabber — جميع الحقوق محفوظة للمطور</string>
 </resources>

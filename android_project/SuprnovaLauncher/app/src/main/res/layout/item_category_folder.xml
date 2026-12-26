@@ -22,7 +22,11 @@
             android:layout_weight="1"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/text_on_wallpaper"
+            android:shadowColor="#80000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
             android:singleLine="true"
             android:maxLines="1"
             android:ellipsize="end"/>
@@ -38,7 +42,7 @@
             android:paddingBottom="2dp"
             android:textSize="11sp"
             android:textStyle="bold"
-            android:textColor="@color/fluent_blue"/>
+            android:textColor="@color/sky_accent"/>
     </LinearLayout>
 
     <LinearLayout

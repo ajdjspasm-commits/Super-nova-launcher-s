@@ -39,7 +39,7 @@ public final class Prefs {
         return labels;
     }
 
-    public static String getTheme(Context c) { return sp(c).getString("theme", "system"); }
+    public static String getTheme(Context c) { return sp(c).getString("theme", "dark"); }
     public static void setTheme(Context c, String v) { sp(c).edit().putString("theme", v).apply(); }
 
     /** Apply Light / Dark / AMOLED / System theme cleanly across Android 7-16 without AndroidX. */
@@ -68,6 +68,9 @@ public final class Prefs {
         sp(c).edit().remove("search_tx").remove("search_ty").apply();
     }
 
+    public static boolean isLayoutLocked(Context c) { return sp(c).getBoolean("lock_layout", false); }
+    public static void setLayoutLocked(Context c, boolean v) { sp(c).edit().putBoolean("lock_layout", v).apply(); }
+
     public static String getIconShape(Context c) { return sp(c).getString("icon_shape", "squircle"); }
     public static void setIconShape(Context c, String v) { sp(c).edit().putString("icon_shape", v).apply(); }
 
@@ -92,6 +95,55 @@ public final class Prefs {
 
     public static boolean isReducedAnim(Context c) { return sp(c).getBoolean("reduced_anim", false); }
     public static void setReducedAnim(Context c, boolean v) { sp(c).edit().putBoolean("reduced_anim", v).apply(); }
+
+    // Per-app custom label overrides
+    public static String getCustomLabel(Context c, String appId) {
+        return getMapValue(c, "custom_labels", appId);
+    }
+
+    public static void setCustomLabel(Context c, String appId, String label) {
+        setMapValue(c, "custom_labels", appId, label);
+    }
+
+    // Custom category titles (user rename)
+    public static String getCustomCategoryName(Context c, String catKey) {
+        return getMapValue(c, "custom_cat_names", catKey);
+    }
+
+    public static void setCustomCategoryName(Context c, String catKey, String name) {
+        setMapValue(c, "custom_cat_names", catKey, name);
+    }
+
+    // Move app between categories
+    public static String getAppCategoryOverride(Context c, String appId) {
+        return getMapValue(c, "app_cat_overrides", appId);
+    }
+
+    public static void setAppCategoryOverride(Context c, String appId, String catKey) {
+        setMapValue(c, "app_cat_overrides", appId, catKey);
+    }
+
+    private static String getMapValue(Context c, String prefKey, String entryKey) {
+        try {
+            JSONObject o = new JSONObject(sp(c).getString(prefKey, "{}"));
+            String v = o.optString(entryKey, "");
+            return v.isEmpty() ? null : v;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void setMapValue(Context c, String prefKey, String entryKey, String value) {
+        try {
+            JSONObject o = new JSONObject(sp(c).getString(prefKey, "{}"));
+            if (value == null || value.trim().isEmpty()) {
+                o.remove(entryKey);
+            } else {
+                o.put(entryKey, value.trim());
+            }
+            sp(c).edit().putString(prefKey, o.toString()).apply();
+        } catch (Throwable ignored) {}
+    }
 
     public static Set<String> getSet(Context c, String key) {
         return new LinkedHashSet<>(sp(c).getStringSet(key, new LinkedHashSet<>()));
@@ -139,11 +191,15 @@ public final class Prefs {
             o.put("home_cols", getHomeCols(c));
             o.put("home_labels", showHomeLabels(c));
             o.put("show_search_bar", showSearchBar(c));
+            o.put("lock_layout", isLayoutLocked(c));
             o.put("feed_enabled", isFeedEnabled(c));
             o.put("reduced_anim", isReducedAnim(c));
             o.put("pinned", new JSONArray(getSet(c, "pinned_apps")));
             o.put("dock", new JSONArray(getSet(c, "dock_apps")));
             o.put("hidden", new JSONArray(getSet(c, "hidden_apps")));
+            o.put("custom_labels", new JSONObject(sp(c).getString("custom_labels", "{}")));
+            o.put("custom_cat_names", new JSONObject(sp(c).getString("custom_cat_names", "{}")));
+            o.put("app_cat_overrides", new JSONObject(sp(c).getString("app_cat_overrides", "{}")));
             o.put("notes", new JSONArray(getList(c, "sticky_notes")));
             o.put("tasks", new JSONArray(getList(c, "quick_tasks")));
             return o.toString(2);
@@ -163,11 +219,15 @@ public final class Prefs {
             if (o.has("home_cols")) e.putInt("home_cols", clamp(o.getInt("home_cols"), 3, 6));
             if (o.has("home_labels")) e.putBoolean("home_labels", o.getBoolean("home_labels"));
             if (o.has("show_search_bar")) e.putBoolean("show_search_bar", o.getBoolean("show_search_bar"));
+            if (o.has("lock_layout")) e.putBoolean("lock_layout", o.getBoolean("lock_layout"));
             if (o.has("feed_enabled")) e.putBoolean("feed_enabled", o.getBoolean("feed_enabled"));
             if (o.has("reduced_anim")) e.putBoolean("reduced_anim", o.getBoolean("reduced_anim"));
             if (o.has("pinned")) e.putStringSet("pinned_apps", toSet(o.getJSONArray("pinned")));
             if (o.has("dock")) e.putStringSet("dock_apps", toSet(o.getJSONArray("dock")));
             if (o.has("hidden")) e.putStringSet("hidden_apps", toSet(o.getJSONArray("hidden")));
+            if (o.has("custom_labels")) e.putString("custom_labels", o.getJSONObject("custom_labels").toString());
+            if (o.has("custom_cat_names")) e.putString("custom_cat_names", o.getJSONObject("custom_cat_names").toString());
+            if (o.has("app_cat_overrides")) e.putString("app_cat_overrides", o.getJSONObject("app_cat_overrides").toString());
             if (o.has("notes")) e.putString("sticky_notes", o.getJSONArray("notes").toString());
             if (o.has("tasks")) e.putString("quick_tasks", o.getJSONArray("tasks").toString());
             e.apply();

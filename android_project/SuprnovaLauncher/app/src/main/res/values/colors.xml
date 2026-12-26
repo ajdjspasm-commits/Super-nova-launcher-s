@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fluent_blue">#0078D4</color>
+    <color name="fluent_blue">#38BDF8</color>
+    <color name="sky_accent">#38BDF8</color>
+    <color name="sky_accent_soft">#2238BDF8</color>
     <color name="text_primary">#1B1B1F</color>
     <color name="text_secondary">#5B606A</color>
     <color name="text_on_wallpaper">#FFFFFF</color>
     <color name="surface_card">#E6FFFFFF</color>
     <color name="surface_dock">#CCFFFFFF</color>
-    <color name="surface_search">#D9FFFFFF</color>
-    <color name="surface_settings_bg">#F3F5F8</color>
-    <color name="surface_sheet">#80F6F9FC</color>
-    <color name="glass_folder_bg">#B8FFFFFF</color>
-    <color name="glass_folder_stroke">#66FFFFFF</color>
-    <color name="glass_dialog_bg">#EBFFFFFF</color>
-    <color name="chip_bg">#1A0078D4</color>
-    <color name="divider">#1F000000</color>
-    <color name="handle_bar">#40000000</color>
+    <color name="surface_search">#A612161E</color>
+    <color name="surface_settings_bg">#0F1218</color>
+    <color name="bento_card_bg">#181C24</color>
+    <color name="bento_card_stroke">#24FFFFFF</color>
+    <color name="bento_text_primary">#F3F4F6</color>
+    <color name="bento_text_secondary">#9CA3AF</color>
+    <color name="surface_sheet">#00000000</color>
+    <color name="glass_folder_bg">#2E151B26</color>
+    <color name="glass_folder_stroke">#38FFFFFF</color>
+    <color name="glass_dialog_bg">#F0161A22</color>
+    <color name="chip_bg">#2438BDF8</color>
+    <color name="divider">#1FFFFFFF</color>
+    <color name="handle_bar">#59FFFFFF</color>
     <color name="wallpaper_scrim">#00000000</color>
-    <color name="danger">#C42B1C</color>
+    <color name="danger">#FF6B6B</color>
 </resources>

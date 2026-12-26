@@ -10,7 +10,7 @@ public class FluentLiteApp extends Application {
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
-                Log.e("FluentLite", "Uncaught in " + (t != null ? t.getName() : "?"), e);
+                Log.e("SuprnovaLite", "Uncaught in " + (t != null ? t.getName() : "?"), e);
             } catch (Throwable ignored) {}
             if (prev != null && t != null) {
                 try { prev.uncaughtException(t, e); } catch (Throwable ignored) {}
@@ -20,5 +20,17 @@ public class FluentLiteApp extends Application {
             Prefs.init(this);
             AppCache.init(this);
         } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        AppCache.trimMemory(level);
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        AppCache.trimMemory(TRIM_MEMORY_COMPLETE);
     }
 }

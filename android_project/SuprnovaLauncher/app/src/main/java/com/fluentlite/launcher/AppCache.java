@@ -1,5 +1,6 @@
 package com.fluentlite.launcher;
 
+import android.content.ComponentCallbacks2;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -19,12 +20,15 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Build;
 import android.util.LruCache;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -36,12 +40,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class AppCache {
-    private static final int ICON_PX = 128;
+    // Lite size: 112px renders crisp on 48-56dp icons while saving ~25% RAM per cached bitmap
+    private static final int ICON_PX = 112;
     private static final String INDEX_KEY = "apps_index_v2";
     private static final String SIG_FILE = ".sig";
 
     private static LruCache<String, Bitmap> mem;
     private static File iconDir;
+    private static File customIconDir;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static volatile String activeSig = "";
     private static volatile int generation = 0;
@@ -51,8 +57,9 @@ public final class AppCache {
     public static synchronized void init(Context ctx) {
         Context app = ctx.getApplicationContext();
         if (mem == null) {
-            int maxKb = (int) Math.min(24 * 1024, (Runtime.getRuntime().maxMemory() / 1024L) / 8L);
-            if (maxKb < 4096) maxKb = 4096;
+            // Lite RAM budget: cap at 10MB (or 1/12 of heap) for ultra-low memory footprint
+            int maxKb = (int) Math.min(10 * 1024, (Runtime.getRuntime().maxMemory() / 1024L) / 12L);
+            if (maxKb < 3072) maxKb = 3072;
             mem = new LruCache<String, Bitmap>(maxKb) {
                 @Override
                 protected int sizeOf(String key, Bitmap bmp) {
@@ -64,7 +71,23 @@ public final class AppCache {
             iconDir = new File(app.getCacheDir(), "icons");
             if (!iconDir.exists()) iconDir.mkdirs();
         }
+        if (customIconDir == null) {
+            customIconDir = new File(app.getFilesDir(), "custom_icons");
+            if (!customIconDir.exists()) customIconDir.mkdirs();
+        }
         ensureSignature(app);
+    }
+
+    /** Release RAM aggressively when system signals memory pressure (Lite optimization). */
+    public static synchronized void trimMemory(int level) {
+        if (mem == null) return;
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
+                || level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            mem.trimToSize(mem.maxSize() / 3);
+        }
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            mem.evictAll();
+        }
     }
 
     public static int getGeneration() {
@@ -109,6 +132,14 @@ public final class AppCache {
         generation++;
     }
 
+    public static synchronized void evictApp(Context ctx, String appId) {
+        init(ctx);
+        if (mem != null) mem.remove(appId);
+        File f = new File(iconDir, fileNameFor(appId));
+        if (f.exists()) try { f.delete(); } catch (Throwable ignored) {}
+        generation++;
+    }
+
     private static void wipeDiskAndMem() {
         if (mem != null) mem.evictAll();
         if (iconDir != null && iconDir.exists()) {
@@ -121,6 +152,50 @@ public final class AppCache {
 
     private static String fileNameFor(String id) {
         return Integer.toHexString(id.hashCode()) + "_" + Math.abs(id.length()) + ".png";
+    }
+
+    /** Save a user-picked custom gallery icon safely downsampled into persistent filesDir. */
+    public static boolean saveCustomIcon(Context ctx, String appId, Uri uri) {
+        init(ctx);
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream is = ctx.getContentResolver().openInputStream(uri)) {
+                if (is == null) return false;
+                BitmapFactory.decodeStream(is, null, bounds);
+            }
+            int sample = 1;
+            int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+            while (maxDim / sample > ICON_PX * 2) sample *= 2;
+
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            Bitmap decoded;
+            try (InputStream is = ctx.getContentResolver().openInputStream(uri)) {
+                if (is == null) return false;
+                decoded = BitmapFactory.decodeStream(is, null, opts);
+            }
+            if (decoded == null) return false;
+
+            Bitmap scaled = Bitmap.createScaledBitmap(decoded, ICON_PX, ICON_PX, true);
+            if (scaled != decoded) decoded.recycle();
+            File out = new File(customIconDir, fileNameFor(appId));
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                scaled.compress(Bitmap.CompressFormat.PNG, 92, fos);
+            }
+            scaled.recycle();
+            evictApp(ctx, appId);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void clearCustomIcon(Context ctx, String appId) {
+        init(ctx);
+        File f = new File(customIconDir, fileNameFor(appId));
+        if (f.exists()) try { f.delete(); } catch (Throwable ignored) {}
+        evictApp(ctx, appId);
     }
 
     /** 0ms cached icon lookup: LruCache -> cacheDir PNG (no PM call on UI thread). */
@@ -169,14 +244,22 @@ public final class AppCache {
 
     private static Bitmap renderAndCache(Context ctx, AppModel app, String sig) {
         try {
-            PackageManager pm = ctx.getPackageManager();
             Drawable d = null;
-            try {
-                d = pm.getActivityIcon(new ComponentName(app.pkg, app.cls));
-            } catch (Throwable t) {
-                try { d = pm.getApplicationIcon(app.pkg); } catch (Throwable ignored) {}
+            // Custom user-picked gallery icon takes priority
+            File customFile = new File(customIconDir, fileNameFor(app.id));
+            if (customFile.exists()) {
+                Bitmap cb = BitmapFactory.decodeFile(customFile.getAbsolutePath());
+                if (cb != null) d = new BitmapDrawable(ctx.getResources(), cb);
             }
-            if (d == null) d = pm.getDefaultActivityIcon();
+            if (d == null) {
+                PackageManager pm = ctx.getPackageManager();
+                try {
+                    d = pm.getActivityIcon(new ComponentName(app.pkg, app.cls));
+                } catch (Throwable t) {
+                    try { d = pm.getApplicationIcon(app.pkg); } catch (Throwable ignored) {}
+                }
+                if (d == null) d = pm.getDefaultActivityIcon();
+            }
             String shape = Prefs.getIconShape(ctx);
             int radiusPct = Prefs.getCornerRadius(ctx);
             Bitmap out = maskIcon(d, shape, radiusPct);
@@ -184,7 +267,7 @@ public final class AppCache {
                 mem.put(app.id, out);
                 File f = new File(iconDir, fileNameFor(app.id));
                 try (FileOutputStream fos = new FileOutputStream(f)) {
-                    out.compress(Bitmap.CompressFormat.PNG, 92, fos);
+                    out.compress(Bitmap.CompressFormat.PNG, 90, fos);
                 } catch (Throwable ignored) {}
             }
             return out;
@@ -227,6 +310,9 @@ public final class AppCache {
             if (bg != null) { bg.setBounds(-pad, -pad, ICON_PX + pad, ICON_PX + pad); bg.draw(sc); }
             else sc.drawColor(Color.WHITE);
             if (fg != null) { fg.setBounds(-pad, -pad, ICON_PX + pad, ICON_PX + pad); fg.draw(sc); }
+        } else if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) {
+            d.setBounds(0, 0, ICON_PX, ICON_PX);
+            d.draw(sc);
         } else {
             sc.drawColor(Color.WHITE);
             int inset = (int) (ICON_PX * 0.10f);
@@ -286,7 +372,7 @@ public final class AppCache {
         return out;
     }
 
-    /** Instant 0ms load of cached app list + labels from SharedPreferences. */
+    /** Instant 0ms load of cached app list + labels (applying user custom labels). */
     public static List<AppModel> loadAppsFromPrefs(Context ctx) {
         List<AppModel> list = new ArrayList<>();
         SharedPreferences lp = Prefs.labels(ctx);
@@ -299,7 +385,8 @@ public final class AppCache {
             if (p.length < 2) continue;
             String pkg = p[0], cls = p[1];
             String id = pkg + "/" + cls;
-            String label = lp.getString(id, pkg);
+            String custom = Prefs.getCustomLabel(ctx, id);
+            String label = custom != null ? custom : lp.getString(id, pkg);
             long inst = p.length > 2 ? parseLong(p[2]) : 0L;
             int cat = p.length > 3 ? (int) parseLong(p[3]) : -1;
             boolean game = p.length > 4 && "1".equals(p[4]);
@@ -309,7 +396,7 @@ public final class AppCache {
         return list;
     }
 
-    /** Refresh installed apps from PackageManager, persist labels + index in SharedPreferences. */
+    /** Refresh installed apps from PackageManager, persist raw labels + index in SharedPreferences. */
     public static List<AppModel> refreshAppsFromPm(Context ctx) {
         List<AppModel> list = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -341,8 +428,8 @@ public final class AppCache {
                 if (!seen.add(id)) continue;
 
                 CharSequence cs = ri.loadLabel(pm);
-                String label = cs != null ? cs.toString().replace('\n', ' ').trim() : pkg;
-                if (label.isEmpty()) label = pkg;
+                String rawLabel = cs != null ? cs.toString().replace('\n', ' ').trim() : pkg;
+                if (rawLabel.isEmpty()) rawLabel = pkg;
 
                 long inst = 0L;
                 int cat = -1;
@@ -357,9 +444,11 @@ public final class AppCache {
                     }
                 } catch (Throwable ignored) {}
 
-                le.putString(id, label);
+                le.putString(id, rawLabel);
+                String custom = Prefs.getCustomLabel(ctx, id);
+                String displayLabel = custom != null ? custom : rawLabel;
                 idx.append(pkg).append('|').append(cls).append('|').append(inst).append('|').append(cat).append('|').append(game ? '1' : '0').append('\n');
-                list.add(new AppModel(pkg, cls, label, inst, cat, game));
+                list.add(new AppModel(pkg, cls, displayLabel, inst, cat, game));
             } catch (Throwable ignored) {}
         }
 
